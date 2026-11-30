@@ -496,6 +496,18 @@ void handleUpdateDeviceType() {
     server.send(400, "text/plain", "Invalid device type");
 }
 
+// Some CD players (e.g. Beogram CD 3300) never report a track number, so the
+// track row would sit on "-" forever. Web UI only — nothing else changes.
+void handleUpdateHideTrack() {
+    if (server.hasArg("enabled")) {
+        hideTrack = (server.arg("enabled") == "true");
+        preferences.putBool("hideTrack", hideTrack);
+        server.send(200, "text/plain", "OK");
+        return;
+    }
+    server.send(400, "text/plain", "Missing value");
+}
+
 void handleUpdateHaloPlayIcon() {
     if (server.hasArg("enabled")) {
         haloPlayIcon = (server.arg("enabled") == "true");
@@ -1014,6 +1026,7 @@ void handleStatus() {
     doc["device_type"] = deviceType == DEVICE_RECORD ? "record" : deviceType == DEVICE_TAPE ? "tape" : "cd";
     doc["feature_enabled"] = haloControls;
     doc["halo_play_icon"] = haloPlayIcon;
+    doc["hide_track"] = hideTrack;
     doc["halo_volume_controls"] = haloVolumeControls;
     doc["adaptor_name"] = adaptorName;
     doc["driven_by"] = drivenByPeer;
@@ -1209,6 +1222,7 @@ void registerWebRoutes() {
     server.on("/update-feature", HTTP_GET, handleUpdateFeature);
     server.on("/update-devicetype", HTTP_GET, handleUpdateDeviceType);
     server.on("/update-haloplayicon", HTTP_GET, handleUpdateHaloPlayIcon);
+    server.on("/update-hidetrack", HTTP_GET, handleUpdateHideTrack);
     server.on("/update-halovolume", HTTP_GET, handleUpdateHaloVolumeControls);
     server.on("/update-name", HTTP_GET, handleUpdateAdaptorName);
     server.on("/status", handleStatus);

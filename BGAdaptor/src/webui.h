@@ -20,6 +20,7 @@ void handleMqttConfig();
 void handleUpdateFeature();
 void handleUpdateDeviceType();
 void handleUpdateHaloPlayIcon();
+void handleUpdateHideTrack();
 void handleUpdateHaloVolumeControls();
 void handleUpdateAdaptorName();
 void handlePlaybackSpeaker();

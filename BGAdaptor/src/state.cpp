@@ -29,6 +29,7 @@ HaloUpdate haloUpdate = NONE;
 bool haloControls;
 bool haloPlayIcon = false;
 bool haloVolumeControls = true;
+bool hideTrack = false;
 bool lineInActive = false;
 bool speakerExpanded = false;
 unsigned long expandDueAt = 0;

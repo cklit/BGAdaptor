@@ -197,6 +197,13 @@ static const char* htmlPage PROGMEM = R"rawliteral(
       </div>
       <span class="info-text" id="adaptor-name-note" style="display:none">Saved</span>
     </div>
+    <div class="toggle-row" id="hide-track-row" style="display:none;margin-top:.75rem">
+      <span>Hide track number (for CD players that do not report it)</span>
+      <label class="toggle">
+        <input type="checkbox" id="hideTrackToggle">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
   </div>
 
   <div class="card">
@@ -576,6 +583,8 @@ function updateStatus(){
     document.getElementById('fw-version').textContent=d.firmware;
     document.getElementById('featureToggle').checked=d.feature_enabled;
     document.getElementById('haloPlayIconToggle').checked=d.halo_play_icon;
+    document.getElementById('hideTrackToggle').checked=!!d.hide_track;
+    if(!!d.hide_track!==hideTrackValue){hideTrackValue=!!d.hide_track;applyDeviceType(currentDeviceType||'cd');}
     document.getElementById('haloVolumeControlsToggle').checked=d.halo_volume_controls;
     // Applies to any deck type now — a turntable gets its own artwork, CD
     // and tape get the generic music icon.
@@ -803,6 +812,7 @@ document.getElementById('halo-unlink-btn').addEventListener('click',function(){
 });
 
 let currentDeviceType='';
+let hideTrackValue=false;
 // The custom name replaces the deck-type label on the player card, but the
 // page heading always stays "BGAdaptor" — the name is not the product.
 let adaptorNameValue='';
@@ -830,8 +840,9 @@ function applyDeviceType(t){
   document.getElementById('bg-playpause').style.display=cd?'inline-flex':'none';
   document.getElementById('bg-play').style.display=cd?'none':'inline-flex';
   document.getElementById('bg-stop').style.display=cd?'none':'inline-flex';
-  // Only a CD player reports track numbers.
-  document.getElementById('bg-track-row').style.display=cd?'flex':'none';
+  // Only a CD player reports track numbers — and not every model does.
+  document.getElementById('bg-track-row').style.display=(cd&&!hideTrackValue)?'flex':'none';
+  document.getElementById('hide-track-row').style.display=cd?'flex':'none';
   // Tape cues rather than skipping, and stops rather than lifting.
   setIcon('bg-prev-icon',tape?'chevrons-left':'player-skip-back');
   setIcon('bg-next-icon',tape?'chevrons-right':'player-skip-forward');
@@ -864,6 +875,12 @@ document.getElementById('deviceTypeSeg').addEventListener('click',function(e){
 
 document.getElementById('featureToggle').addEventListener('change',function(){
   fetch('/update-feature?enabled='+this.checked);
+});
+
+document.getElementById('hideTrackToggle').addEventListener('change',function(){
+  hideTrackValue=this.checked;
+  applyDeviceType(currentDeviceType||'cd');
+  fetch('/update-hidetrack?enabled='+this.checked);
 });
 
 document.getElementById('haloPlayIconToggle').addEventListener('change',function(){

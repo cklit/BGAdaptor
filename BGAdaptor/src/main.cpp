@@ -145,6 +145,7 @@ void setup() {
     haloControls = preferences.getBool("feature_enabled", false);
     haloPlayIcon = preferences.getBool("haloPlayIcon", false);
     haloVolumeControls = preferences.getBool("haloVolCtrl", true);
+    hideTrack = preferences.getBool("hideTrack", false);
     String storedDeck = preferences.getString("deviceType", "cd");
     deviceType = (storedDeck == "record") ? DEVICE_RECORD
                : (storedDeck == "tape")   ? DEVICE_TAPE
